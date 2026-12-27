@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Administrador de cuotas</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#182230;--muted:#667085;--line:#e5e9f0;--blue:#2563eb;--green:#15803d;--red:#b42318}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Inter,Segoe UI,Arial,sans-serif;color:var(--ink)}
+.wrap{max-width:1180px;margin:30px auto;padding:0 16px}.head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+h1{font-size:30px;margin:0 0 7px}.sub{color:var(--muted);font-size:14px;line-height:1.5;margin:0}
+.tag{background:#eaf1ff;color:#1d4ed8;border-radius:99px;padding:8px 12px;font-size:12px;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin:20px 0}.card,.panel{background:var(--card);border:1px solid var(--line);border-radius:15px;box-shadow:0 4px 14px #18223008}
+.card{padding:17px}.k{font-size:12px;color:var(--muted);margin-bottom:8px}.v{font-size:25px;font-weight:800}.small{font-size:12px;color:var(--muted);margin-top:6px}
+.panel{padding:19px;margin:15px 0}h2{font-size:18px;margin:0 0 13px}.note{background:#f8fafc;border-left:4px solid var(--blue);padding:12px 14px;border-radius:8px;color:#475467;font-size:13px;line-height:1.5;margin:12px 0}
+.formgrid{display:grid;grid-template-columns:repeat(6,minmax(110px,1fr));gap:10px;align-items:end}
+label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}input,select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font:inherit;font-size:13px}
+button{border:0;border-radius:8px;padding:10px 13px;font-weight:700;cursor:pointer;font-size:13px}.primary{background:var(--blue);color:white}.secondary{background:#eef2f7;color:#344054}.danger{background:#fff0ef;color:var(--red)}.tiny{padding:7px 9px;font-size:12px}
+.actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.advance{width:65px}
+.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px;min-width:760px}th,td{padding:10px 9px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}th{font-size:12px;color:var(--muted);background:#fafbfc}td.num,th.num{text-align:right}
+.pill{font-size:11px;padding:4px 8px;border-radius:99px;font-weight:700}.bi{background:#eaf1ff;color:#1d4ed8}.gyt{background:#fff1e8;color:#c2410c}
+.month{font-weight:700}.monthbtn{background:transparent;color:#2563eb;padding:2px 0;font:inherit;font-weight:750;text-decoration:underline;text-underline-offset:3px}.detail-row td{background:#f8fafc;white-space:normal}.detail-box{padding:8px 4px}.detail-box table{min-width:520px;background:white;border:1px solid var(--line);border-radius:8px}.detail-box th,.detail-box td{padding:8px}.bar{height:8px;background:#edf0f5;border-radius:20px;overflow:hidden;margin-top:8px}.bar span{display:block;height:100%;background:var(--green)}
+.empty{color:var(--muted);padding:18px;text-align:center}.foot{font-size:12px;color:var(--muted);text-align:center;padding:18px}
+
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 10px}
+.tabbtn{background:#e9edf5;color:#344054;border:1px solid #e0e5ed}
+.tabbtn.active{background:#1d4ed8;color:#fff}
+.tabpanel[hidden]{display:none}
+.suggest-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.suggest{border:1px solid var(--line);border-radius:12px;padding:15px;background:#fff}
+.suggest h3{font-size:15px;margin:0 0 7px}.suggest p{font-size:13px;line-height:1.5;color:#475467;margin:6px 0}
+.status{display:inline-block;font-size:11px;font-weight:800;padding:5px 8px;border-radius:20px;background:#eef2f7;color:#344054}
+.status.good{background:#e9f8ee;color:#166534}.status.warn{background:#fff4e5;color:#9a3412}
+@media(max-width:700px){.suggest-grid{grid-template-columns:1fr}}
+.toast{position:fixed;bottom:18px;right:18px;background:#172b4d;color:#fff;padding:12px 16px;border-radius:10px;box-shadow:0 5px 20px #0002;display:none;max-width:340px;font-size:13px}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,1fr)}.formgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){h1{font-size:24px}.grid{gap:8px}.card{padding:12px}.v{font-size:20px}}
+</style>
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#182230">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MIS CUOTAS">
+<link rel="apple-touch-icon" href="./icon-192.png">
+
+</head>
+<body><div class="wrap">
+<header class="head"><div><h1>Administrador de cuotas</h1><p class="sub">Controla tus compras, adelantos y fecha estimada de liquidación.</p></div><span class="tag">PLAN PERSONAL</span></header>
+<div class="grid">
+ <div class="card"><div class="k">Saldo pendiente</div><div class="v" id="balance">—</div><div class="small">Saldo estimado por pagar</div></div>
+ <div class="card"><div class="k">Pago regular mensual</div><div class="v" id="monthly">—</div><div class="small">Sin contar adelantos extraordinarios</div></div>
+ <div class="card"><div class="k">Último pago estimado</div><div class="v" id="last">—</div><div class="small">Según plazos registrados</div></div>
+ <div class="card"><div class="k">Compras activas</div><div class="v" id="count">—</div><div class="small">Cuotas en seguimiento</div></div>
+</div>
+<div class="grid" style="margin-top:-6px">
+ <div class="card"><div class="k">Salario neto estimado</div><div class="v" id="netSalary">—</div><div class="small">Después de deducciones</div></div>
+ <div class="card"><div class="k">Cuotas / salario neto</div><div class="v" id="salaryPct">—</div><div class="small">Porcentaje comprometido al mes</div></div>
+ <div class="card"><div class="k">Disponible después de cuotas</div><div class="v" id="available">—</div><div class="small">Neto menos cuotas regulares</div></div>
+ <div class="card"><div class="k">Deducciones estimadas</div><div class="v" id="deductions">—</div><div class="small">IGSS + ISR + otras</div></div>
+</div>
+<nav class="tabs" aria-label="Secciones del administrador">
+ <button class="tabbtn active" data-tab="resumen">Resumen</button>
+ <button class="tabbtn" data-tab="cuotas">Mis cuotas</button>
+ <button class="tabbtn" data-tab="calendario">Calendario</button>
+ <button class="tabbtn" data-tab="acciones">Acciones sugeridas</button>
+</nav>
+<section class="panel tabpanel" data-panel="resumen">
+<h2>Salario y deducciones</h2>
+<div class="note">Se usa como punto de partida un salario bruto de Q7,250. El IGSS inicia en 4.83% y el ISR en Q108.70 mensuales como estimación editable. Ajusta estos campos según tu boleta de pago para obtener un porcentaje más preciso. No se incluyen bonos variables.</div>
+<div class="formgrid" style="grid-template-columns:repeat(4,minmax(130px,1fr))">
+ <div><label for="grossSalary">Salario bruto mensual (Q)</label><input id="grossSalary" type="number" min="0" step="0.01" value="7250"></div>
+ <div><label for="igssRate">IGSS (%)</label><input id="igssRate" type="number" min="0" max="100" step="0.01" value="4.83"></div>
+ <div><label for="isrAmount">ISR mensual (Q)</label><input id="isrAmount" type="number" min="0" step="0.01" value="108.70"></div>
+ <div><label for="otherDed">Otras deducciones (Q)</label><input id="otherDed" type="number" min="0" step="0.01" value="0"></div>
+</div>
+<p class="small">El cálculo es: salario bruto − IGSS − ISR − otras deducciones = salario neto estimado.</p>
+</section>
+<section class="panel tabpanel" data-panel="resumen" hidden>
+<h2>Configuración de proyección</h2>
+<div class="formgrid" style="grid-template-columns:repeat(3,minmax(150px,220px))">
+ <div><label for="start">Primer mes proyectado</label><input type="month" id="start" value="2027-02"></div>
+ <div><label for="currency">Moneda</label><select id="currency"><option value="Q">Quetzales (Q)</option></select></div>
+</div>
+<div class="note">La proyección comienza en febrero de 2027, considerando que los cortes del 3 y 25 de enero se pagan en febrero. Los adelantos se modelan como un pago extraordinario realizado en el primer mes proyectado. Confirma con el banco cómo aplica los pagos anticipados: algunos reducen plazo y otros saldo o cuota.</div>
+</section>
+
+<section class="panel tabpanel" data-panel="cuotas" hidden>
+<h2>Agregar una nueva cuota</h2>
+<div class="formgrid">
+ <div><label>Nombre de compra</label><input id="newName" placeholder="Ej. Celular"></div>
+ <div><label>Cuota mensual (Q)</label><input id="newAmount" type="number" min="0.01" step="0.01" placeholder="250.00"></div>
+ <div><label>Plazo restante (meses)</label><input id="newTerm" type="number" min="1" step="1" placeholder="12"></div>
+ <div><label>Tarjeta</label><select id="newBank"><option>BI</option><option>GYT</option></select></div>
+ <div><label>Día de pago</label><select id="newDue"><option value="19">19</option><option value="28">28</option></select></div>
+ <div><label>¿Genera intereses?</label><select id="newInterest" onchange="toggleNewRate()"><option value="no">No</option><option value="yes">Sí</option></select></div>
+ <div id="newRateWrap" hidden><label>Tasa anual (%)</label><input id="newRate" type="number" min="0" max="1000" step="0.01" value="0"></div>
+ <div><button class="primary" id="addBtn" style="width:100%">+ Agregar cuota</button></div>
+</div>
+<p class="small">Ingresa el monto de la mensualidad y los meses que faltan por pagar, no el plazo original si ya llevas cuotas pagadas.</p>
+</section>
+
+<section class="panel tabpanel" data-panel="cuotas" hidden>
+<h2>Mis cuotas registradas</h2>
+<div class="tablewrap"><table><thead><tr><th>Compra</th><th>Tarjeta</th><th class="num">Cuota</th><th class="num">Meses restantes</th><th>Último pago</th><th class="num">Saldo restante</th><th>Intereses</th><th>Acciones</th></tr></thead><tbody id="items"></tbody></table></div>
+<div class="small">Para adelantar, indica cuántas cuotas completas pagarás por adelantado y pulsa “Aplicar”. El importe adelantado se suma al pago del primer mes proyectado.</div>
+</section>
+
+<section class="panel tabpanel" data-panel="calendario" hidden>
+<h2>Calendario de pagos</h2>
+<div class="tablewrap"><table><thead><tr><th>Mes</th><th class="num">BI · día 19</th><th class="num">GYT · día 28</th><th class="num">Adelantos</th><th class="num">Interés estimado</th><th class="num">Total a pagar</th><th class="num">% del neto</th><th class="num">Saldo posterior</th></tr></thead><tbody id="schedule"></tbody></table></div>
+</section>
+<section class="panel tabpanel" data-panel="calendario" hidden><h2>Reducción de pago mensual</h2><div id="milestones"></div></section>
+<section class="panel tabpanel" data-panel="acciones" hidden>
+<h2>Acciones sugeridas</h2>
+<p class="sub">Recomendaciones automáticas basadas en tu salario neto, el peso de cada cuota y el plazo restante.</p>
+<div class="formgrid" style="grid-template-columns:repeat(2,minmax(160px,240px));margin:14px 0">
+ <div><label for="extraCash">Dinero disponible hoy para adelantar (Q)</label><input id="extraCash" type="number" min="0" step="0.01" value="0"></div>
+ <div><label for="reserveCash">Dinero que deseas conservar como reserva (Q)</label><input id="reserveCash" type="number" min="0" step="0.01" value="0"></div>
+</div>
+<div id="recommendations" class="suggest-grid"></div>
+<div class="note" id="interestSummary"></div>
+<div class="note"><b>Cómo interpretar:</b> el simulador no conoce la tasa de interés ni las reglas internas de cada tarjeta. Si las cuotas son sin intereses y el banco no ofrece descuento por prepago, normalmente conservar liquidez y pagar según calendario puede ser más conveniente. Si hay intereses, cargos evitables o un beneficio claro por liquidar, pide al banco el monto exacto de cancelación antes de adelantar.</div>
+</section>
+<div class="actions"><button class="secondary" id="resetBtn">Restaurar datos iniciales</button><button class="danger" id="hardResetBtn">Forzar restauración original</button><button class="secondary" id="exportBtn">Exportar respaldo JSON</button></div>
+<p class="foot">Los cambios se guardan localmente en este navegador. Exporta un respaldo si vas a cambiar de dispositivo o navegador.</p>
+</div><div class="toast" id="toast"></div>
+<script>
+const initial=[
+ {id:1,name:"AirPods",amount:122.17,term:15,bank:"BI",due:19,advance:0,hasInterest:false,annualRate:0},
+ {id:2,name:"Monitor",amount:374.08,term:6,bank:"BI",due:19,advance:0,hasInterest:false,annualRate:0},
+ {id:3,name:"GPU",amount:471.89,term:5,bank:"BI",due:19,advance:0,hasInterest:false,annualRate:0},
+ {id:4,name:"Gym",amount:333.33,term:13,bank:"BI",due:19,advance:0,hasInterest:false,annualRate:0},
+ {id:5,name:"Llantas",amount:235,term:4,bank:"GYT",due:28,advance:0,hasInterest:false,annualRate:0},
+ {id:6,name:"Zapatos",amount:378.33,term:5,bank:"GYT",due:28,advance:0,hasInterest:false,annualRate:0},
+ {id:7,name:"Play",amount:350,term:16,bank:"BI",due:19,advance:0,hasInterest:false,annualRate:0},
+ {id:8,name:"Zapatos Mercedes",amount:396.67,term:2,bank:"GYT",due:28,advance:0,hasInterest:false,annualRate:0},
+ {id:9,name:"Zapatos restate",amount:42.49,term:5,bank:"GYT",due:28,advance:0,hasInterest:false,annualRate:0}
+];
+const KEY="cuotas_personales_v2";
+let items=load();
+function load(){try{let d=JSON.parse(localStorage.getItem(KEY));return Array.isArray(d)?d:JSON.parse(JSON.stringify(initial))}catch(e){return JSON.parse(JSON.stringify(initial))}}
+function save(){localStorage.setItem(KEY,JSON.stringify(items))}
+const money=n=>"Q"+Number(n).toLocaleString("es-GT",{minimumFractionDigits:2,maximumFractionDigits:2});
+function start(){let [y,m]=document.getElementById("start").value.split("-").map(Number);return {y,m:m-1}}
+function label(y,m){let s=new Date(y,m,1).toLocaleDateString("es-GT",{month:"long",year:"numeric"});return s[0].toUpperCase()+s.slice(1)}
+function toast(s){let t=document.getElementById("toast");t.textContent=s;t.style.display="block";setTimeout(()=>t.style.display="none",2600)}
+function interestMonthly(p, monthIndex){
+ let remaining=Math.max(0,p.term-p.advance-monthIndex);
+ if(!p.hasInterest||!p.annualRate||remaining<=0)return 0;
+ // Approximation: monthly rate applied to declining principal, assuming amount is principal paid each month.
+ let principal=Math.max(0,p.amount*remaining);
+ return principal*(Number(p.annualRate)/100)/12;
+}
+function totalInterestEstimate(p){
+ if(!p.hasInterest||!p.annualRate)return 0;
+ let total=0,remaining=Math.max(0,p.term-p.advance);
+ for(let i=0;i<remaining;i++)total+=interestMonthly(p,i);
+ return total;
+}
+function toggleNewRate(){document.getElementById("newRateWrap").hidden=document.getElementById("newInterest").value!=="yes";}
+function forecast(){
+ let {y,m}=start();let max=Math.max(0,...items.map(p=>Math.max(0,p.term-p.advance)));
+ let balance=items.reduce((s,p)=>s+p.amount*Math.max(0,p.term-p.advance),0);
+ let regular=items.reduce((s,p)=>s+p.amount*(p.term>p.advance?1:0),0);
+ let lastIdx=-1,rows=[],milestones=[],prev=null;
+ for(let i=0;i<max;i++){
+  let bi=0,gyt=0,extra=0,interest=0;
+  items.forEach(p=>{let remaining=p.term-p.advance;if(i<remaining){if(p.bank==="BI")bi+=p.amount;else gyt+=p.amount;interest+=interestMonthly(p,i);}if(i===0)extra+=p.amount*p.advance;});
+  let total=bi+gyt+extra+interest;balance=Math.max(0,balance-(bi+gyt));
+  rows.push({month:label(y,m+i),bi,gyt,extra,interest,total,balance});
+  if(total>0)lastIdx=i;
+  let reg=bi+gyt;
+  if(prev===null||reg!==prev)milestones.push({month:label(y,m+i),bi,gyt,reg});
+  prev=reg;
+ }
+ return {rows,milestones,lastIdx,regular};
+}
+function netSalary(){
+ let gross=Math.max(0,Number(document.getElementById("grossSalary").value)||0);
+ let rate=Math.max(0,Number(document.getElementById("igssRate").value)||0);
+ let isr=Math.max(0,Number(document.getElementById("isrAmount").value)||0);
+ let other=Math.max(0,Number(document.getElementById("otherDed").value)||0);
+ return Math.max(0,gross-gross*rate/100-isr-other);
+}
+function netExtra(extra){return extra;}
+function monthDetailHtml(monthIndex){
+ let active=items.filter(p=>monthIndex < Math.max(0,p.term-p.advance));
+ if(!active.length)return '<p class="small">No hay cuotas regulares este mes.</p>';
+ let rows=active.map(p=>`<tr><td><b>${esc(p.name)}</b></td><td><span class="pill ${p.bank.toLowerCase()}">${p.bank}</span></td><td class="num">${money(p.amount)}</td><td>${p.hasInterest&&p.annualRate>0?money(interestMonthly(p,monthIndex)):'Sin intereses'}</td><td>${p.due|| (p.bank==="BI"?19:28)}</td></tr>`).join("");
+ let subtotal=active.reduce((sum,p)=>sum+p.amount,0);
+ let interest=active.reduce((sum,p)=>sum+interestMonthly(p,monthIndex),0);
+ return `<table><thead><tr><th>Compra / cuota</th><th>Tarjeta</th><th class="num">Mensualidad</th><th>Interés estimado</th><th>Día de pago</th></tr></thead><tbody>${rows}<tr><td colspan="2"><b>Total regular del mes</b></td><td class="num"><b>${money(subtotal)}</b></td><td colspan="2"><b>Interés: ${money(interest)}</b></td></tr></tbody></table><p class="small">Se muestran las compras que todavía tienen una mensualidad activa en este mes.</p>`;
+}
+function toggleMonthDetail(i){
+ let row=document.getElementById("monthdetail"+i),btn=document.getElementById("monthbtn"+i);
+ let opening=row.hidden;row.hidden=!opening;btn.setAttribute("aria-expanded",String(opening));
+ let monthText=btn.textContent.replace(/^([＋－]) /,"");btn.textContent=(opening?"－ ":"＋ ")+monthText;
+}
+function render(){
+ let f=forecast();let totalBal=items.reduce((s,p)=>s+p.amount*Math.max(0,p.term-p.advance),0);
+ document.getElementById("balance").textContent=money(totalBal);
+ document.getElementById("monthly").textContent=money(f.regular);
+ document.getElementById("last").textContent=f.lastIdx<0?"Liquidado":label(start().y,start().m+f.lastIdx);
+ document.getElementById("count").textContent=items.filter(p=>p.term>p.advance).length;
+ let gross=Math.max(0,Number(document.getElementById("grossSalary").value)||0);
+ let igss=gross*Math.max(0,Number(document.getElementById("igssRate").value)||0)/100;
+ let isr=Math.max(0,Number(document.getElementById("isrAmount").value)||0);
+ let other=Math.max(0,Number(document.getElementById("otherDed").value)||0);
+ let net=netSalary(), pct=net>0?f.regular/net*100:0;
+ document.getElementById("netSalary").textContent=money(net);
+ document.getElementById("salaryPct").textContent=pct.toFixed(1)+"%";
+ document.getElementById("available").textContent=money(net-f.regular);
+ document.getElementById("deductions").textContent=money(igss+isr+other);
+ document.getElementById("items").innerHTML=items.length?items.map(p=>{
+  let rem=Math.max(0,p.term-p.advance),end=rem?label(start().y,start().m+rem-1):"Liquidada";
+  return `<tr><td><b>${esc(p.name)}</b></td><td><span class="pill ${p.bank.toLowerCase()}">${p.bank}</span></td><td class="num">${money(p.amount)}</td><td class="num">${rem}</td><td>${end}</td><td class="num">${money(p.amount*rem)}</td><td>${p.hasInterest?`<span class="pill gyt">${Number(p.annualRate||0).toFixed(2)}% anual</span>`:'<span class="pill bi">Sin interés</span>'}</td><td><div class="actions"><input class="advance" type="number" min="1" max="${rem}" step="1" value="1" id="adv${p.id}" ${rem===0?"disabled":""}><button class="primary tiny" onclick="advance(${p.id})" ${rem===0?"disabled":""}>Aplicar</button><button class="secondary tiny" onclick="editItem(${p.id})">Editar</button><button class="danger tiny" onclick="removeItem(${p.id})">Eliminar</button></div></td></tr>`;
+ }).join(""):`<tr><td colspan="8" class="empty">No hay cuotas registradas.</td></tr>`;
+ document.getElementById("schedule").innerHTML=f.rows.length?f.rows.map((r,i)=>`<tr><td class="month"><button class="monthbtn" onclick="toggleMonthDetail(${i})" aria-expanded="false" id="monthbtn${i}">＋ ${r.month}</button></td><td class="num">${money(r.bi)}</td><td class="num">${money(r.gyt)}</td><td class="num">${money(r.extra)}</td><td class="num">${money(r.interest)}</td><td class="num"><b>${money(r.total)}</b></td><td class="num">${netSalary()>0?r.total/netSalary()*100:0}%</td><td class="num">${money(r.balance)}</td></tr><tr class="detail-row" id="monthdetail${i}" hidden><td colspan="8"><div class="detail-box">${monthDetailHtml(i)}</div></td></tr>`).join(""):`<tr><td colspan="8" class="empty">Todas las cuotas están liquidadas.</td></tr>`;
+ let maxPay=Math.max(1,...f.milestones.map(x=>x.reg));
+ let interestItems=items.filter(p=>p.hasInterest&&p.annualRate>0&&p.term>p.advance);
+ let estimatedInterest=interestItems.reduce((sum,p)=>sum+totalInterestEstimate(p),0);
+ document.getElementById("interestSummary").innerHTML=interestItems.length
+  ? `<b>Intereses detectados:</b> ${interestItems.length} compra(s) generan intereses. Costo futuro aproximado estimado: <b>${money(estimatedInterest)}</b>. Prioriza revisar las tasas más altas y solicita al banco el monto exacto de cancelación anticipada.`
+  : `<b>Buen escenario:</b> todas las cuotas registradas están marcadas sin intereses. Si no hay descuento por prepago ni penalización, adelantar no reduce el costo financiero; conservar liquidez y pagar según calendario suele ser razonable.`;
+ document.getElementById("milestones").innerHTML=f.milestones.length?f.milestones.map(x=>`<div style="margin:14px 0"><div style="display:flex;justify-content:space-between;gap:12px;font-size:13px"><b>Desde ${x.month}</b><b>${money(x.reg)}/mes</b></div><div class="bar"><span style="width:${x.reg/maxPay*100}%"></span></div><div class="small">BI: ${money(x.bi)} · GYT: ${money(x.gyt)}</div></div>`).join(""):`<p class="small">Sin pagos pendientes.</p>`;
+ renderRecommendations(f,net);
+}
+function renderRecommendations(f,net){
+ const host=document.getElementById("recommendations");
+ const extra=Math.max(0,Number(document.getElementById("extraCash")?.value)||0);
+ const reserve=Math.max(0,Number(document.getElementById("reserveCash")?.value)||0);
+ const candidates=items.map(p=>({...p,remaining:Math.max(0,p.term-p.advance),balance:p.amount*Math.max(0,p.term-p.advance),share:net>0?p.amount/net*100:0}))
+  .filter(p=>p.remaining>0);
+ if(!candidates.length){host.innerHTML='<div class="suggest"><h3>¡Estás libre de cuotas!</h3><p>No tienes pagos pendientes registrados.</p></div>';return;}
+ const highest=[...candidates].sort((a,b)=>b.amount-a.amount)[0];
+ const largestBalance=[...candidates].sort((a,b)=>b.balance-a.balance)[0];
+ const soonest=[...candidates].sort((a,b)=>a.remaining-b.remaining||b.amount-a.amount)[0];
+ const eligible=candidates.filter(p=>p.balance<=Math.max(0,extra-reserve)).sort((a,b)=>b.amount-a.amount);
+ let html='';
+ html+=`<article class="suggest"><span class="status warn">Mayor impacto mensual</span><h3>${esc(highest.name)}</h3><p>Es tu cuota individual más alta: <b>${money(highest.amount)}</b> al mes, equivalente al <b>${highest.share.toFixed(1)}%</b> de tu salario neto estimado.</p><p>Saldo estimado restante: ${money(highest.balance)} · ${highest.remaining} mensualidades.</p><p><b>Sugerencia:</b> revisa primero las condiciones de esta compra si tu objetivo es liberar más dinero mensual.</p></article>`;
+ html+=`<article class="suggest"><span class="status">Mayor saldo pendiente</span><h3>${esc(largestBalance.name)}</h3><p>Concentra el saldo pendiente más alto: <b>${money(largestBalance.balance)}</b>.</p><p>Cuota mensual: ${money(largestBalance.amount)} · ${largestBalance.remaining} mensualidades.</p><p><b>Sugerencia:</b> no la priorices solo por su saldo; compara intereses, penalizaciones y el flujo que liberarías.</p></article>`;
+ html+=`<article class="suggest"><span class="status good">Próxima a terminar</span><h3>${esc(soonest.name)}</h3><p>Le quedan <b>${soonest.remaining} mensualidad(es)</b>. Al terminar, liberarás <b>${money(soonest.amount)}</b> al mes.</p><p><b>Sugerencia:</b> si está cerca de finalizar, dejar que siga su curso puede ser razonable y evita usar efectivo ahora.</p></article>`;
+ if(extra>0){
+  if(eligible.length){
+   const pick=eligible[0];
+   html+=`<article class="suggest"><span class="status good">Adelanto posible con el monto indicado</span><h3>${esc(pick.name)}</h3><p>Tu dinero disponible (después de la reserva) alcanza para cubrir el saldo estimado de esta compra: <b>${money(pick.balance)}</b>.</p><p>Si el banco aplica el pago a capital y reduce plazo, podrías liberar ${money(pick.amount)} mensuales al liquidarla.</p><p><b>Antes de hacerlo:</b> confirma el monto de cancelación, comisiones y efecto en plazo/cuota con el emisor.</p></article>`;
+  }else{
+   html+=`<article class="suggest"><span class="status warn">No alcanza para liquidar una compra completa</span><h3>Conserva o planifica el adelanto</h3><p>Dinero indicado: ${money(extra)} · Reserva que deseas conservar: ${money(reserve)}.</p><p>Ninguna compra activa puede liquidarse completamente con el excedente disponible. Evita adelantar parcialmente sin confirmar cómo lo aplicará el banco.</p></article>`;
+  }
+ }else{
+  html+=`<article class="suggest"><span class="status">Simula un adelanto</span><h3>¿Tienes efectivo adicional?</h3><p>Ingresa cuánto podrías destinar hoy y cuánto quieres mantener como reserva para evaluar si alcanza para liquidar una compra completa.</p></article>`;
+ }
+ const ratio=net>0?f.regular/net*100:0;
+ let risk=ratio>=50?["warn","Compromiso elevado"]:ratio>=35?["warn","Compromiso a vigilar"]:["good","Compromiso moderado"];
+ html+=`<article class="suggest"><span class="status ${risk[0]}">${risk[1]}</span><h3>Presión sobre tu salario</h3><p>Tus cuotas regulares representan <b>${ratio.toFixed(1)}%</b> del salario neto (${money(f.regular)} de ${money(net)}).</p><p>Después de cuotas te quedan <b>${money(net-f.regular)}</b> para vivienda, alimentación, transporte, ahorro y otros gastos.</p><p><b>Sugerencia:</b> evita comprometer el disponible completo; deja margen para gastos variables e imprevistos.</p></article>`;
+ host.innerHTML=html;
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+document.getElementById("addBtn").onclick=()=>{
+ let name=document.getElementById("newName").value.trim(),amount=Number(document.getElementById("newAmount").value),term=Number(document.getElementById("newTerm").value),bank=document.getElementById("newBank").value,due=Number(document.getElementById("newDue").value);
+ if(!name||!Number.isFinite(amount)||amount<=0||!Number.isInteger(term)||term<1){toast("Completa nombre, cuota válida y plazo en meses.");return}
+ let hasInterest=document.getElementById("newInterest").value==="yes",annualRate=hasInterest?Math.max(0,Number(document.getElementById("newRate").value)||0):0;
+ items.push({id:Date.now(),name,amount,term,bank,due,advance:0,hasInterest,annualRate});save();render();
+ ["newName","newAmount","newTerm","newRate"].forEach(id=>document.getElementById(id).value="");document.getElementById("newInterest").value="no";toggleNewRate();toast("Nueva cuota agregada.");
+};
+function advance(id){
+ let p=items.find(x=>x.id===id),n=Number(document.getElementById("adv"+id).value),rem=p.term-p.advance;
+ if(!Number.isInteger(n)||n<1||n>rem){toast("Indica una cantidad de cuotas válida.");return}
+ p.advance+=n;save();render();toast(`Adelanto registrado: ${money(p.amount*n)}. Se redujo el plazo ${n} mes(es).`);
+}
+function editItem(id){
+ let p=items.find(x=>x.id===id);
+ let name=prompt("Nombre de la compra:",p.name);if(name===null)return;
+ let amount=prompt("Cuota mensual en Q:",p.amount);if(amount===null)return;
+ let term=prompt("Meses restantes (incluye cuotas aún no adelantadas):",p.term-p.advance);if(term===null)return;
+ amount=Number(amount);term=Number(term);
+ if(!name.trim()||!Number.isFinite(amount)||amount<=0||!Number.isInteger(term)||term<0){toast("Datos no válidos; no se guardaron cambios.");return}
+ let interestAnswer=prompt("¿Genera intereses? Escribe sí o no:",p.hasInterest?"sí":"no");if(interestAnswer===null)return;
+ let hasInterest=/^(si|sí|s|yes|y)$/i.test(interestAnswer.trim());
+ let annualRate=0;
+ if(hasInterest){let rateAnswer=prompt("Tasa de interés anual (%):",p.annualRate||0);if(rateAnswer===null)return;annualRate=Number(rateAnswer);if(!Number.isFinite(annualRate)||annualRate<0){toast("Tasa inválida.");return;}}
+ p.name=name.trim();p.amount=amount;p.term=p.advance+term;p.hasInterest=hasInterest;p.annualRate=annualRate;save();render();toast("Compra actualizada.");
+}
+function removeItem(id){let p=items.find(x=>x.id===id);if(confirm(`¿Eliminar "${p.name}" del simulador?`)){items=items.filter(x=>x.id!==id);save();render();toast("Compra eliminada.");}}
+document.getElementById("start").addEventListener("change",render);
+ ["grossSalary","igssRate","isrAmount","otherDed","extraCash","reserveCash","newRate","newInterest"].forEach(id=>document.getElementById(id).addEventListener("input",render));
+document.querySelectorAll(".tabbtn").forEach(btn=>btn.addEventListener("click",()=>{
+ document.querySelectorAll(".tabbtn").forEach(b=>b.classList.toggle("active",b===btn));
+ document.querySelectorAll(".tabpanel").forEach(panel=>panel.hidden=panel.dataset.panel!==btn.dataset.tab);
+}));
+document.getElementById("resetBtn").onclick=()=>{if(confirm("Esto reemplazará tus cambios por las 9 cuotas originales. ¿Continuar?")){items=JSON.parse(JSON.stringify(initial));save();render();toast("Se restauraron las 9 cuotas originales.");}};
+document.getElementById("hardResetBtn").onclick=()=>{
+ if(confirm("Se borrarán los cambios guardados y se cargarán nuevamente las 9 cuotas originales. ¿Continuar?")){
+  try{localStorage.removeItem(KEY);}catch(e){}
+  items=JSON.parse(JSON.stringify(initial));
+  save();render();toast("Restauración original completada.");
+ }
+};
+document.getElementById("exportBtn").onclick=()=>{let blob=new Blob([JSON.stringify({start:document.getElementById("start").value,items},null,2)],{type:"application/json"});let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="respaldo_cuotas.json";a.click();URL.revokeObjectURL(a.href);};
+render();
+</script><script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(console.error));
+}
+</script>
+</body></html>
